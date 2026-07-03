@@ -3,6 +3,11 @@ package pl.nbp.steps;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.restassured.response.Response;
+
+
+import java.util.List;
+import java.util.Map;
+
 import static io.restassured.RestAssured.given;
 
 public class NbpSteps {
@@ -31,5 +36,32 @@ public class NbpSteps {
     public void wyswietlKursDlaWalutyONazwie(String currencyName) {
         double rate = response.jsonPath().getDouble("[0].rates.find { it.currency == '" + currencyName + "' }.mid");
         System.out.println("Kurs dla waluty '" + currencyName + "' wynosi: " + rate);
+    }
+
+    @Then("Wyświetl waluty o kursie powyżej: {string}")
+    public void wyswietlWalutyOKursiePowyzej(String value) {
+        double limit = Double.parseDouble(value);
+        List<Map<String, ?>> filtered = response.jsonPath().getList("[0].rates.findAll { it.mid > " + limit + " }");
+
+        System.out.println("\n--- Waluty z kursem powyżej " + limit + " ---");
+        if (filtered.isEmpty()) {
+            System.out.println("Brak walut spełniających kryterium.");
+        } else {
+            filtered.forEach(r -> System.out.println(r.get("code") + " (" + r.get("currency") + "): " + r.get("mid")));
+        }
+    }
+
+    @Then("Wyświetl waluty o kursie poniżej: {string}")
+    public void wyswietlWalutyOKursiePonizej(String value) {
+        double limit = Double.parseDouble(value);
+        List<Map<String, ?>> filtered = response.jsonPath().getList("[0].rates.findAll { it.mid < " + limit + " }");
+
+        System.out.println("\n--- Waluty z kursem poniżej " + limit + " ---");
+        if (filtered.isEmpty()) {
+            System.out.println("Brak walut spełniających kryterium.");
+        } else {
+            filtered.forEach(r -> System.out.println(r.get("code") + " (" + r.get("currency") + "): " + r.get("mid")));
+        }
+        System.out.println("=========================================");
     }
 }
